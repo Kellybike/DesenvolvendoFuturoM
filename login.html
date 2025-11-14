@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Desenvolvendo Futuro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #0c7ce4 0%;     
+            --secondary: #6a0ac4 25%;
+            --accent: #4B0082 50%;
+            --text: #0c7ce4 75%;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(106, 10, 196, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+    <div class="bg-white p-8 md:p-12 rounded-2xl shadow-2xl w-full max-w-md">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Faça Login</h1>
+        <p class="text-center text-gray-600 mb-8">
+            Entre na sua conta para acessar o painel e suas oportunidades.
+        </p>
+
+        <form id="loginForm" class="space-y-6">
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-700">Nome de Usuário (ou Email)</label>
+                <input type="text" id="username" name="username" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700">Senha</label>
+                <input type="password" id="password" name="password" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            
+            <div class="flex justify-between items-center">
+                <a href="recover-password.html" class="text-sm text-blue-600 hover:text-blue-500 font-medium">Esqueceu a senha?</a>
+            </div>
+
+            <div id="feedbackMessage" class="hidden p-3 rounded-lg text-sm font-medium"></div>
+
+            <button type="submit" class="w-full text-white px-4 py-3 rounded-lg font-semibold text-lg btn-primary">
+                Entrar na Conta
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-gray-500">
+            Não tem uma conta? <a href="register.html" class="text-blue-600 hover:text-blue-500 font-medium">Cadastre-se</a>
+        </p>
+    </div>
+
+    <script>
+document.getElementById('loginForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const feedback = document.getElementById('feedbackMessage');
+
+  if (username && password) {
+    localStorage.setItem('userName', username.split(' ')[0]);  // qualquer nome
+    feedback.innerHTML = `Login efetuado! Redirecionando...`;
+    feedback.className = 'p-3 rounded-lg text-sm font-medium bg-green-100 text-green-800';
+    feedback.style.display = 'block';
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+  } else {
+    feedback.innerHTML = 'Preencha todos os campos.';
+    feedback.className = 'p-3 rounded-lg text-sm font-medium bg-red-100 text-red-800';
+    feedback.style.display = 'block';
+  }
+});
+    </script>
+<script>
+/* ==========  BOTÕES REAIS – CAPTURA TUDO  ========== */
+document.addEventListener('click', function (e) {
+  /* captura BOTÃO ou LINK que pareça botão */
+  const el = e.target.closest('button, a[class*="btn"], a[role="button"], .btn');
+  if (!el) return;
+
+  const txt = el.textContent.trim().replace(/\s+/g,' '); // remove espaços extras
+  console.log('[CLIQUES]', txt, el);                     // tire depois de testar
+
+  /* ---------- NAVEGAÇÃO GLOBAL ---------- */
+  if (txt.includes('Buscar Vagas')     || txt.includes('Explorar Vagas') || txt.includes('Ver Vagas')) {
+    window.location.href = 'map.html';      return; }
+  if (txt.includes('Comunidade')       || txt.includes('Conectar-se')    || txt.includes('Networking')) {
+    window.location.href = 'community.html'; return; }
+  if (txt.includes('Cursos')           || txt.includes('Estudar')        || txt.includes('Recursos')) {
+    window.location.href = 'resources.html'; return; }
+  if (txt.includes('Dashboard')        || txt.includes('Painel')) {
+    window.location.href = 'dashboard.html'; return; }
+  if (txt.includes('Início')           || txt.includes('Home')) {
+    window.location.href = 'index.html';     return; }
+
+  /* ---------- CURSOS ---------- */
+  if (txt.includes('Continuar Curso')  || txt.includes('Começar Curso')) {
+    const card = el.closest('.course-card, [class*="card"]');
+    if (!card) return;
+    const title = card.querySelector('h3, .font-bold').textContent;
+    const desc  = card.querySelector('p').textContent;
+    window.location = `course-player.html?title=${encodeURIComponent(title)}&text=${encodeURIComponent(desc)}`;
+    return;
+  }
+}, true); // captura na fase de captura
+
+function verPerfilMentor(nome, cargo, empresa, foto, bio) {
+  window.location = `mentor-profile.html?nome=${encodeURIComponent(nome)}&cargo=${encodeURIComponent(cargo)}&empresa=${encodeURIComponent(empresa)}&foto=${encodeURIComponent(foto)}&bio=${encodeURIComponent(bio)}`;
+}
+
+/* ---------- EVENTOS / GRUPOS ---------- */
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('button, a[class*="btn"]');
+  if (!el) return;
+  const txt = el.textContent.trim();
+
+  /* Participar de evento – exemplo simples */
+  if (txt.includes('Participar') && el.closest('.event-card')) {
+    alert('Inscrição realizada! Você receberá os detalhes por e-mail.');
+    el.textContent = 'Inscrito ✓';
+    el.disabled = true;
+    return;
+  }
+  /* Entrar em grupo */
+  if (txt.includes('Entrar') && el.closest('.bg-white.rounded-3xl.p-6.shadow-lg')) {
+    alert('Você entrou no grupo!');
+    el.textContent = 'Entrou';
+    el.disabled = true;
+    return;
+  }
+}, true);
+    </script>
+<script>
+  // Alterna visibilidade do menu de configurações
+  document.getElementById('settingsToggle')?.addEventListener('click', function (e) {
+    e.stopPropagation();
+    const dropdown = document.getElementById('settingsDropdown');
+    dropdown.classList.toggle('hidden');
+  });
+
+  // Fecha o menu ao clicar fora
+  document.addEventListener('click', function () {
+    document.getElementById('settingsDropdown')?.classList.add('hidden');
+  });
+
+  // Logout funciona normalmente
+  document.getElementById('logoutButton')?.addEventListener('click', function () {
+    localStorage.removeItem('userName');
+    window.location.reload();
+  });
+  </script>
+</body>
+</html>

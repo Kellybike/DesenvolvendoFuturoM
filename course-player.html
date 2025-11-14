@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aula - Desenvolvendo Futuro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background:#f8f9fa }
+  </style>
+</head>
+<body class="p-6 md:p-10">
+  <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl p-8">
+    <h1 id="courseTitle" class="text-2xl font-bold mb-4 text-gray-800"></h1>
+
+    <!-- PLAYER + CAPA -->
+    <div class="aspect-video bg-black rounded-xl mb-6 overflow-hidden relative group">
+      <video id="courseVideo" class="w-full h-full" controls preload="metadata">
+        <source src="assets/aula.mp4" type="video/mp4">
+        Seu navegador não suporta vídeo HTML5.
+      </video>
+
+      <!-- CAPA DINÂMICA -->
+      <div id="videoCover" class="absolute inset-0 flex items-center justify-center bg-cover bg-center cursor-pointer">
+        <div class="bg-black bg-opacity-50 w-full h-full flex items-center justify-center">
+          <svg class="w-20 h-20 text-white drop-shadow-lg" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTÕES DE AÇÃO -->
+    <div class="flex flex-col sm:flex-row gap-4 mb-6">
+      <button id="btnYouTube"
+              class="flex-1 bg-red-600 text-white py-3 rounded-xl font-semibold hover:bg-red-700 transition-all">
+        ▶️ Assistir no YouTube
+      </button>
+      <button onclick="history.back()"
+              class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-xl font-semibold">
+        Voltar
+      </button>
+    </div>
+
+    <!-- DESCRIÇÃO -->
+    <div id="courseText" class="prose prose-sm max-w-none text-gray-700 mb-6"></div>
+
+    <!-- CONCLUSÃO -->
+    <button onclick="markComplete()"
+            class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 rounded-xl font-semibold">
+      Marcar como concluída
+    </button>
+  </div>
+
+  <script>
+    /* ---------- DADOS DA AULA ---------- */
+    const params  = new URLSearchParams(location.search);
+    const titulo  = params.get('title')  || 'Aula sem título';
+    const texto   = params.get('text')   || 'Conteúdo da aula aqui.';
+
+    document.getElementById('courseTitle').textContent = titulo;
+    document.getElementById('courseText').innerHTML    = `<p>${texto}</p>`;
+
+    /* ---------- CAPA DINÂMICA ---------- */
+    const capas = {
+      'React: Do Zero ao Avançado':
+        'https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=1280&q=80',
+      'UX Design Fundamentals':
+        'https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=1280&q=80',
+      'Data Science para Iniciantes':
+        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1280&q=80'
+    };
+    const capaUrl = capas[titulo] || capas['React: Do Zero ao Avançado'];
+    document.getElementById('videoCover').style.backgroundImage = `url('${capaUrl}')`;
+
+    /* ---------- LINK DO YOUTUBE (abre em nova aba) ---------- */
+    const links = {
+      'React: Do Zero ao Avançado':
+        'https://www.youtube.com/watch?v=TtPXvEcE11E',
+      'UX Design Fundamentals':
+        'https://www.youtube.com/watch?v=68w2VwalD5w',
+      'Data Science para Iniciantes':
+        'https://www.youtube.com/watch?v=Rgag-Clu5L4'
+    };
+    const youtubeLink = links[titulo] || links['React: Do Zero ao Avançado'];
+    document.getElementById('btnYouTube').onclick = () =>
+      window.open(youtubeLink, '_blank');
+
+    /* ---------- CONTROLES DO VÍDEO ---------- */
+    const video   = document.getElementById('courseVideo');
+    const cover   = document.getElementById('videoCover');
+
+    cover.addEventListener('click', () => {
+      cover.style.display = 'none';
+      video.play();
+    });
+    video.addEventListener('ended', () => {
+      cover.style.display = 'flex';
+    });
+
+    /* ---------- CONCLUSÃO ---------- */
+    function markComplete() {
+      localStorage.setItem(`completed_${titulo}`, 'true');
+      alert('Aula concluída! ✅ +50 XP');
+    }
+  </script>
+</body>
+</html>

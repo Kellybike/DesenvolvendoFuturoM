@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doações – Desenvolvendo Futuro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0c7ce4 0%;
+      --secondary: #6a0ac4 25%;
+      --accent: #4B0082 50%;
+      --text: #0c7ce4 75%;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+
+    .text-gradient {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(106, 10, 196, 0.3);
+    }
+
+    .floating-element {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .reveal-element {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .reveal-element.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      transition: all 0.6s ease;
+    }
+
+    .hero-doacao {
+      background-image: url('https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1350&q=80');
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .hero-doacao::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-doacao > * {
+      position: relative;
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-sm z-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center">
+          <img src="resources/logo.png" alt="Logo" class="h-10 w-auto">
+          <a href="index.html" class="text-2xl font-bold text-gradient ml-2">Desenvolvendo Futuro</a>
+        </div>
+        <div class="hidden md:flex space-x-6">
+          <a href="index.html" class="text-gray-700 hover:text-blue-600 transition-colors">Início</a>
+          <a href="map.html" class="text-gray-700 hover:text-blue-600 transition-colors">Vagas</a>
+          <a href="community.html" class="text-gray-700 hover:text-blue-600 transition-colors">Comunidade</a>
+          <a href="resources.html" class="text-gray-700 hover:text-blue-600 transition-colors">Recursos</a>
+          <a href="doacoes.html" class="text-gray-700 hover:text-blue-600 transition-colors">Doações</a>
+        </div>
+        <div class="flex items-center space-x-4">
+          <a href="dashboard.html" class="text-gray-700 hover:text-blue-600 transition-colors">Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-doacao text-white pt-32 pb-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal-element">
+      <h1 class="text-4xl md:text-6xl font-bold mb-6">Faça a diferença com sua <span class="text-gradient">doação</span></h1>
+      <p class="text-lg md:text-xl mb-8 max-w-2xl mx-auto">
+        Sua contribuição transforma vidas e abre portas para milhares de jovens em busca do primeiro emprego.
+      </p>
+      <a href="#valores" class="btn-primary text-white px-8 py-4 rounded-full font-semibold text-lg inline-block">
+        Doar agora
+      </a>
+    </div>
+  </section>
+
+  <!-- Valores de Doação -->
+  <section id="valores" class="py-16 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 reveal-element">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Escolha seu valor</h2>
+        <p class="text-lg text-gray-600">Cada valor faz uma diferença real na vida de um jovem.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="card-hover bg-gray-50 rounded-2xl p-6 text-center">
+          <div class="text-3xl font-bold text-blue-600 mb-2">R$ 20</div>
+          <p class="text-gray-600 mb-4">Fornece 1 semana de acesso a cursos premium para 1 jovem.</p>
+          <button onclick="doar(20)" class="w-full bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition-all">
+            Doar R$ 20
+          </button>
+        </div>
+        <div class="card-hover bg-gray-50 rounded-2xl p-6 text-center">
+          <div class="text-3xl font-bold text-purple-600 mb-2">R$ 50</div>
+          <p class="text-gray-600 mb-4">Ajuda 3 jovens a terem mentoria personalizada por 1 mês.</p>
+          <button onclick="doar(50)" class="w-full bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-all">
+            Doar R$ 50
+          </button>
+        </div>
+        <div class="card-hover bg-gray-50 rounded-2xl p-6 text-center">
+          <div class="text-3xl font-bold text-green-600 mb-2">R$ 100</div>
+          <p class="text-gray-600 mb-4">Financia 1 mês de acesso completo para 10 jovens.</p>
+          <button onclick="doar(100)" class="w-full bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition-all">
+            Doar R$ 100
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formulário de Doação com Pix ou Cartão -->
+  <section class="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-purple-50 to-orange-50">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12 reveal-element">
+        <h2 class="text-4xl font-bold mb-4"><span class="text-gradient">Doação personalizada</span></h2>
+        <p class="text-lg text-gray-600">Escolha a forma de pagamento e contribua com qualquer valor</p>
+      </div>
+      <div class="bg-white rounded-3xl shadow-2xl p-8 reveal-element">
+        <form id="doacaoForm" class="space-y-6">
+          <div class="grid md:grid-cols-2 gap-6">
+            <input type="text" id="nome" placeholder="Nome completo" required class="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500">
+            <input type="email" id="email" placeholder="E-mail" required class="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Valor da doação (R$)</label>
+            <input type="number" id="valor" min="5" step="0.01" placeholder="Ex: 75,00" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500">
+          </div>
+
+          <!-- ESCOLHA DE PAGAMENTO -->
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-3">Forma de pagamento</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Botão Pix -->
+              <button type="button" class="payment-option flex items-center justify-center px-4 py-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all" data-method="pix">
+                <img src="https://logospng.org/download/pix/logo-pix-icone-512.png" alt="Pix" class="w-6 h-6 mr-3">
+                <span class="font-semibold text-gray-700">Pix</span>
+              </button>
+
+              <!-- Botão Cartão -->
+              <button type="button" class="payment-option flex items-center justify-center px-4 py-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all" data-method="card">
+                <img src="https://cdn-icons-png.flaticon.com/512/349/349221.png" alt="Cartão" class="w-6 h-6 mr-3">
+                <span class="font-semibold text-gray-700">Cartão de Crédito</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Botão Finalizar -->
+          <button type="submit" class="w-full btn-primary text-white py-4 rounded-xl font-semibold text-lg">
+            Finalizar doação
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impacto e Transparência -->
+  <section class="py-16 bg-gray-50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-3xl font-bold mb-6">Transparência total</h2>
+      <p class="text-lg text-gray-600 mb-8">
+        100% do valor arrecadado é destinado à criação de conteúdo, mentoria e infraestrutura para os jovens.
+      </p>
+      <div class="grid md:grid-cols-3 gap-6 text-center">
+        <div>
+          <div class="text-3xl font-bold text-blue-600">+R$ 1,2M</div>
+          <div class="text-gray-600">Arrecadados em 2025</div>
+        </div>
+        <div>
+          <div class="text-3xl font-bold text-purple-600">15 mil</div>
+          <div class="text-gray-600">Jovens impactados</div>
+        </div>
+        <div>
+          <div class="text-3xl font-bold text-green-600">92 %</div>
+          <div class="text-gray-600">Satisfação dos doadores</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-white py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="text-2xl font-bold text-gradient mb-4">Desenvolvendo Futuro</div>
+      <p class="text-gray-400 mb-8">
+        Transformando vidas através de conexões significativas e oportunidades de crescimento profissional.
+      </p>
+      <div class="text-gray-500 text-sm">
+        © 2025 Desenvolvendo Futuro. Todos os direitos reservados.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    let metodoPagamento = '';
+
+    // Seleção de pagamento
+    document.querySelectorAll('.payment-option').forEach(btn => {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.payment-option').forEach(b => {
+          b.classList.remove('border-purple-500', 'bg-purple-50');
+          b.classList.add('border-gray-200');
+        });
+        this.classList.add('border-purple-500', 'bg-purple-50');
+        this.classList.remove('border-gray-200');
+        metodoPagamento = this.dataset.method;
+      });
+    });
+
+    // Envio do formulário
+    document.getElementById('doacaoForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const valor = parseFloat(document.getElementById('valor').value);
+
+      if (!nome || !email || !valor || valor < 5) {
+        alert('Preencha todos os campos corretamente.');
+        return;
+      }
+
+      if (!metodoPagamento) {
+        alert('Escolha uma forma de pagamento (Pix ou Cartão).');
+        return;
+      }
+
+      alert(`Doação de R$ ${valor.toFixed(2)} via ${metodoPagamento.toUpperCase()} registrada! Você será redirecionado para concluir o pagamento.`);
+      // Aqui você pode integrar com Stripe, PagSeguro, Mercado Pago, etc.
+    });
+
+    // Doação rápida por botões
+    function doar(valor) {
+      document.getElementById('valor').value = valor;
+      document.getElementById('valor').focus();
+    }
+
+    // Animação de contadores
+    const counters = document.querySelectorAll('.counter');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const target = +entry.target.getAttribute('data-count');
+          anime({
+            targets: entry.target,
+            innerHTML: [0, target],
+            easing: 'easeInOutQuad',
+            round: 1,
+            duration: 2000
+          });
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    counters.forEach(counter => observer.observe(counter));
+
+    // Scroll reveal
+    const revealElements = document.querySelectorAll('.reveal-element');
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+        }
+      });
+    }, { threshold: 0.2 });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+  </script>
+
+</body>
+</html>

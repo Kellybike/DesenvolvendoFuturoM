@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa de Vagas - Desenvolvendo Futuro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0c7ce4 0%;     
+            --secondary: #6a0ac4 25%;
+            --accent: #4B0082 50%;
+            --text: #0c7ce4 75%;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .filter-chip {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-chip.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .job-marker {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .map-container {
+            height: calc(100vh - 200px);
+            min-height: 500px;
+        }
+        
+        .job-card {
+            transition: all 0.3s ease;
+        }
+        
+        .job-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .salary-badge {
+            background: linear-gradient(135deg, #10B981, #059669);
+        }
+        
+        .company-logo {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-sm z-50 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <img src="resources/logo.png" alt="Logo Desenvolvendo Futuro" class="h-10 w-auto">
+                    <a href="index.html" class="text-2xl font-bold text-gradient">Desenvolvendo Futuro</a>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-gray-700 hover:text-blue-600 transition-colors">Início</a>
+                    <a href="map.html" class="text-gray-700 hover:text-blue-600 transition-colors">Vagas</a>
+                    <a href="community.html" class="text-gray-700 hover:text-blue-600 transition-colors">Comunidade</a>
+                    <a href="resources.html" class="text-gray-700 hover:text-blue-600 transition-colors">Recursos</a>
+                    <a href="doacoes.html" class="text-gray-700 hover:text-blue-600 transition-colors">Doações</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="dashboard.html" class="text-gray-700 hover:text-blue-600 transition-colors">Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-16 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">Encontre Oportunidades Próximas</h1>
+                <p class="text-xl text-gray-600">Descubra vagas ideais baseadas na sua localização e interesses</p>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="bg-white rounded-3xl p-6 shadow-lg mb-8">
+                <div class="flex flex-col lg:flex-row gap-6">
+                    <!-- Search Input -->
+                    <div class="flex-1">
+                        <div class="relative">
+                            <input type="text" id="searchInput" placeholder="Buscar por cargo, empresa ou palavra-chave..." 
+                                   class="w-full pl-12 pr-4 py-4 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Location Input -->
+                    <div class="flex-1">
+                        <div class="relative">
+                            <input type="text" id="locationInput" placeholder="Curitiba, PR" 
+                                   class="w-full pl-12 pr-4 py-4 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Button -->
+                    <button id="searchBtn" class="px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+                        Buscar
+                    </button>
+                </div>
+
+                <!-- Filter Chips -->
+                <div class="mt-6">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">Filtrar por:</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button class="filter-chip px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200" data-filter="all">
+                            Todas
+                        </button>
+                        <button class="filter-chip px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200" data-filter="tech">
+                            Tecnologia
+                        </button>
+                        <button class="filter-chip px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200" data-filter="design">
+                            Design
+                        </button>
+                        <button class="filter-chip px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200" data-filter="marketing">
+                            Marketing
+                        </button>
+                        <button class="filter-chip px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200" data-filter="remote">
+                            Remoto
+                        </button>
+                        <button class="filter-chip px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200" data-filter="internship">
+                            Estágio
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map and Job List -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Map -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
+                        <div id="map" class="map-container"></div>
+                    </div>
+                </div>
+
+                <!-- Job List -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Vagas Encontradas</h3>
+                        <span class="text-sm text-gray-600">24 resultados</span>
+                    </div>
+                    
+                    <div id="jobList" class="space-y-4 max-h-screen overflow-y-auto">
+                        <!-- Job cards will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Detail Modal -->
+    <div id="jobModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" style="z-index: 1000;">
+        <div class="bg-white rounded-3xl p-8 max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-start mb-6">
+                <div class="flex items-center space-x-4">
+                    <img id="modalCompanyLogo" src="" alt="" class="company-logo rounded-xl">
+                    <div>
+                        <h3 id="modalJobTitle" class="text-2xl font-bold text-gray-900"></h3>
+                        <p id="modalCompanyName" class="text-lg text-gray-600"></p>
+                        <p id="modalLocation" class="text-sm text-gray-500"></p>
+                    </div>
+                </div>
+                <button id="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="mb-6">
+                <span id="modalSalary" class="salary-badge text-white px-4 py-2 rounded-full text-sm font-semibold"></span>
+                <span id="modalJobType" class="ml-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-full text-sm font-semibold"></span>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="text-lg font-semibold mb-3">Descrição da Vaga</h4>
+                <p id="modalDescription" class="text-gray-600 leading-relaxed"></p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="text-lg font-semibold mb-3">Requisitos</h4>
+                <ul id="modalRequirements" class="text-gray-600 space-y-2"></ul>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="text-lg font-semibold mb-3">Benefícios</h4>
+                <ul id="modalBenefits" class="text-gray-600 space-y-2"></ul>
+            </div>
+            
+            <div class="flex gap-4">
+                <button class="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 rounded-xl font-semibold hover:shadow-lg transition-all">
+                    Candidatar-se
+                </button>
+                <button class="flex-1 border-2 border-gray-300 text-gray-700 py-3 rounded-xl font-semibold hover:border-purple-500 hover:text-purple-600 transition-colors">
+                    Salvar Vaga
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Map and job data
+        let map;
+        let markers = [];
+        
+        const jobData = [
+            {
+                id: 1,
+                title: "Desenvolvedor Frontend Junior",
+                company: "TechCorp Brasil",
+                logo: "https://kimi-web-img.moonshot.cn/img/img.freepik.com/044ec732dfa4cd4a11aace98d241f2a0e48ad1d5.jpg",
+                location: "São Paulo, SP",
+                salary: "R$ 4.500 - R$ 6.000",
+                type: "Presencial",
+                category: "tech",
+                lat: -23.5505,
+                lng: -46.6333,
+                description: "Estamos buscando um desenvolvedor frontend junior apaixonado por criar experiências digitais incríveis. Você trabalhará com React, TypeScript e as últimas tecnologias do mercado.",
+                requirements: [
+                    "Conhecimento em HTML, CSS e JavaScript",
+                    "Experiência com React ou Vue.js",
+                    "Familiaridade com Git",
+                    "Boa comunicação e trabalho em equipe"
+                ],
+                benefits: [
+                    "Vale refeição R$ 35/dia",
+                    "Plano de saúde completo",
+                    "Bônus anual",
+                    "Horário flexível",
+                    "Oportunidade de crescimento"
+                ]
+            },
+            {
+                id: 2,
+                title: "UX/UI Designer",
+                company: "Design Studio",
+                logo: "https://kimi-web-img.moonshot.cn/img/img.freepik.com/f38298c139f21de109c49f6142f10f227a64559f.jpg",
+                location: "Santa Catarina, SC",
+                salary: "R$ 5.000 - R$ 7.000",
+                type: "Híbrido",
+                category: "design",
+                lat: -23.5615,
+                lng: -46.6333,
+                description: "Procuramos um designer criativo para se juntar à nossa equipe. Você será responsável por criar interfaces intuitivas e experiências memoráveis para nossos clientes.",
+                requirements: [
+                    "Domínio do Figma e Adobe Creative Suite",
+                    "Portfólio com projetos de UI/UX",
+                    "Conhecimento em design responsivo",
+                    "Experiência com pesquisa de usuário"
+                ],
+                benefits: [
+                    "Vale alimentação R$ 600",
+                    "Plano odontológico",
+                    "Day off no aniversário",
+                    "Curso de especialização",
+                    "Ambiente criativo"
+                ]
+            },
+            {
+                id: 3,
+                title: "Marketing Digital",
+                company: "Growth Agency",
+                logo: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max",
+                location: "Curitiba, PR",
+                salary: "R$ 3.500 - R$ 5.000",
+                type: "Remoto",
+                category: "marketing",
+                lat: -23.5405,
+                lng: -46.6233,
+                description: "Oportunidade para trabalhar com marketing digital em uma agência em crescimento. Você gerenciará campanhas, analisará métricas e criará estratégias inovadoras.",
+                requirements: [
+                    "Conhecimento em Google Ads e Facebook Ads",
+                    "Experiência com analytics",
+                    "Criação de conteúdo para redes sociais",
+                    "Familiaridade com SEO/SEM"
+                ],
+                benefits: [
+                    "Trabalho 100% remoto",
+                    "Horário flexível",
+                    "Vale equipamentos",
+                    "Participação nos lucros",
+                    "Treinamentos constantes"
+                ]
+            },
+            {
+                id: 4,
+                title: "Estágio em Desenvolvimento",
+                company: "StartupTech",
+                logo: "https://kimi-web-img.moonshot.cn/img/coworkingspace.com.sg/f4868dfad10e3461cc372ab75b159e62692075d2.jpg",
+                location: "Natal, RN",
+                salary: "R$ 1.800",
+                type: "Estágio",
+                category: "tech",
+                lat: -23.5705,
+                lng: -46.6433,
+                description: "Estágio remunerado para estudantes de ciência da computação ou áreas relacionadas. Ótima oportunidade para aprender e crescer em um ambiente dinâmico.",
+                requirements: [
+                    "Cursando ensino superior em TI",
+                    "Conhecimento básico de programação",
+                    "Vontade de aprender",
+                    "Disponibilidade de 6 horas/dia"
+                ],
+                benefits: [
+                    "Bolsa auxílio",
+                    "Vale transporte",
+                    "Mentoria personalizada",
+                    "Possibilidade de efetivação",
+                    "Ambiente jovem e descontraído"
+                ]
+            },
+            {
+                id: 5,
+                title: "Product Manager",
+                company: "Innovation Lab",
+                logo: "https://kimi-web-img.moonshot.cn/img/cdn.monkplatform.com/dd716143b52b69891026c7effd3d65f15a6d526c.jpg",
+                location: "Rio Janeiro, RJ",
+                salary: "R$ 8.000 - R$ 12.000",
+                type: "Presencial",
+                category: "tech",
+                lat: -23.5305,
+                lng: -46.6133,
+                description: "Buscamos um product manager experiente para liderar o desenvolvimento de novos produtos. Você será responsável pela estratégia e execução do roadmap do produto.",
+                requirements: [
+                    "Experiência prévia como PM",
+                    "Conhecimento em metodologias ágeis",
+                    "Habilidade de análise de dados",
+                    "Excelente comunicação"
+                ],
+                benefits: [
+                    "Salário competitivo",
+                    "Stock options",
+                    "Plano premium de saúde",
+                    "Viagens internacionais",
+                    "Orçamento para educação"
+                ]
+            },
+            {
+                id: 6,
+                title: "Social Media Designer",
+                company: "Creative Agency",
+                logo: "https://kimi-web-img.moonshot.cn/img/files.blogs.illinois.edu/99de829c705faf98caf56d9b6188055432d81082.jpg",
+                location: "Bahia, BA",
+                salary: "R$ 3.000 - R$ 4.500",
+                type: "Remoto",
+                category: "design",
+                lat: -23.5805,
+                lng: -46.6533,
+                description: "Crie conteúdo visual incrível para redes sociais de grandes marcas. Trabalhe com uma equipe criativa em projetos desafiadores e inovadores.",
+                requirements: [
+                    "Domínio do Adobe Creative Suite",
+                    "Experiência com design para social media",
+                    "Criatividade e senso estético apurado",
+                    "Conhecimento de tendências digitais"
+                ],
+                benefits: [
+                    "Trabalho remoto",
+                    "Férias estendidas",
+                    "Acesso a eventos criativos",
+                    "Licença de software paga",
+                    "Ambiente colaborativo"
+                ]
+            }
+        ];
+
+        // Initialize map and functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMap();
+            populateJobList();
+            setupEventListeners();
+        });
+
+        function initializeMap() {
+            // Initialize Leaflet map centered on São Paulo
+            map = L.map('map').setView([-23.5505, -46.6333], 12);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add job markers
+            jobData.forEach(job => {
+                const marker = L.marker([job.lat, job.lng])
+                    .addTo(map)
+                    .bindPopup(`
+                        <div class="p-2">
+                            <h4 class="font-semibold text-sm">${job.title}</h4>
+                            <p class="text-xs text-gray-600">${job.company}</p>
+                            <p class="text-xs text-gray-500">${job.location}</p>
+                            <button onclick="showJobDetails(${job.id})" class="mt-2 text-xs bg-purple-500 text-white px-3 py-1 rounded">
+                                Ver Detalhes
+                            </button>
+                        </div>
+                    `);
+                
+                marker.on('click', () => showJobDetails(job.id));
+                markers.push(marker);
+            });
+        }
+
+        function populateJobList() {
+            const jobList = document.getElementById('jobList');
+            jobList.innerHTML = '';
+
+            jobData.forEach(job => {
+                const jobCard = document.createElement('div');
+                jobCard.className = 'job-card bg-white p-6 rounded-2xl shadow-lg cursor-pointer';
+                jobCard.onclick = () => showJobDetails(job.id);
+                
+                jobCard.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <img src="${job.logo}" alt="${job.company}" class="company-logo rounded-xl">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-1">${job.title}</h4>
+                            <p class="text-sm text-gray-600 mb-2">${job.company}</p>
+                            <p class="text-sm text-gray-500 mb-3">${job.location}</p>
+                            <div class="flex items-center space-x-2 mb-3">
+                                <span class="salary-badge text-white px-3 py-1 rounded-full text-xs font-semibold">
+                                    ${job.salary}
+                                </span>
+                                <span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                    ${job.type}
+                                </span>
+                            </div>
+                            <button class="w-full bg-gradient-to-r from-purple-500 to-purple-600 text-white py-2 rounded-lg text-sm font-semibold hover:shadow-lg transition-all">
+                                Ver Detalhes
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                jobList.appendChild(jobCard);
+            });
+        }
+
+        function showJobDetails(jobId) {
+            const job = jobData.find(j => j.id === jobId);
+            if (!job) return;
+
+           /* monta URL com dados da vaga */
+           const requisitos = job.requirements.join('|');
+           const beneficios = job.benefits.join('|');
+
+        window.location = `job-detail.html?titulo=${encodeURIComponent(job.title)}
+        &empresa=${encodeURIComponent(job.company)}
+        &local=${encodeURIComponent(job.location)}
+        &salario=${encodeURIComponent(job.salary)}
+        &tipo=${encodeURIComponent(job.type)}
+        &logo=${encodeURIComponent(job.logo)}
+        &descricao=${encodeURIComponent(job.description)}
+        &requisitos=${encodeURIComponent(requisitos)}
+        &beneficios=${encodeURIComponent(beneficios)}`;
+        }
+
+        function setupEventListeners() {
+            // Close modal
+            document.getElementById('closeModal').onclick = () => {
+                document.getElementById('jobModal').classList.add('hidden');
+            };
+
+            // Filter chips
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    // Remove active class from all chips
+                    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                    // Add active class to clicked chip
+                    this.classList.add('active');
+                    
+                    const filter = this.dataset.filter;
+                    filterJobs(filter);
+                });
+            });
+
+            // Search functionality
+            document.getElementById('searchBtn').addEventListener('click', performSearch);
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        }
+
+        function filterJobs(category) {
+            const filteredJobs = category === 'all' ? jobData : jobData.filter(job => job.category === category);
+            updateJobList(filteredJobs);
+            updateMapMarkers(filteredJobs);
+        }
+
+        function performSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const location = document.getElementById('locationInput').value.toLowerCase();
+            
+            const filteredJobs = jobData.filter(job => {
+                const matchesSearch = searchTerm === '' || 
+                    job.title.toLowerCase().includes(searchTerm) ||
+                    job.company.toLowerCase().includes(searchTerm) ||
+                    job.description.toLowerCase().includes(searchTerm);
+                
+                const matchesLocation = location === '' || 
+                    job.location.toLowerCase().includes(location);
+                
+                return matchesSearch && matchesLocation;
+            });
+            
+            updateJobList(filteredJobs);
+            updateMapMarkers(filteredJobs);
+        }
+
+        function updateJobList(jobs) {
+            const jobList = document.getElementById('jobList');
+            jobList.innerHTML = '';
+
+            if (jobs.length === 0) {
+                jobList.innerHTML = `
+                    <div class="text-center py-8">
+                        <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <p class="text-gray-500">Nenhuma vaga encontrada</p>
+                    </div>
+                `;
+                return;
+            }
+
+            jobs.forEach(job => {
+                const jobCard = document.createElement('div');
+                jobCard.className = 'job-card bg-white p-6 rounded-2xl shadow-lg cursor-pointer';
+                jobCard.onclick = () => showJobDetails(job.id);
+                
+                jobCard.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <img src="${job.logo}" alt="${job.company}" class="company-logo rounded-xl">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-1">${job.title}</h4>
+                            <p class="text-sm text-gray-600 mb-2">${job.company}</p>
+                            <p class="text-sm text-gray-500 mb-3">${job.location}</p>
+                            <div class="flex items-center space-x-2 mb-3">
+                                <span class="salary-badge text-white px-3 py-1 rounded-full text-xs font-semibold">
+                                    ${job.salary}
+                                </span>
+                                <span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                    ${job.type}
+                                </span>
+                            </div>
+                            <button class="w-full bg-gradient-to-r from-purple-500 to-purple-600 text-white py-2 rounded-lg text-sm font-semibold hover:shadow-lg transition-all">
+                                Ver Detalhes
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                jobList.appendChild(jobCard);
+            });
+        }
+
+        function updateMapMarkers(jobs) {
+            // Clear existing markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+
+            // Add new markers
+            jobs.forEach(job => {
+                const marker = L.marker([job.lat, job.lng])
+                    .addTo(map)
+                    .bindPopup(`
+                        <div class="p-2">
+                            <h4 class="font-semibold text-sm">${job.title}</h4>
+                            <p class="text-xs text-gray-600">${job.company}</p>
+                            <p class="text-xs text-gray-500">${job.location}</p>
+                            <button onclick="showJobDetails(${job.id})" class="mt-2 text-xs bg-purple-500 text-white px-3 py-1 rounded">
+                                Ver Detalhes
+                            </button>
+                        </div>
+                    `);
+                
+                marker.on('click', () => showJobDetails(job.id));
+                markers.push(marker);
+            });
+        }
+
+        // Set first filter as active
+        document.querySelector('.filter-chip[data-filter="all"]').classList.add('active');
+    </script>
+<script>
+/* ==========  BOTÕES REAIS – CAPTURA TUDO  ========== */
+document.addEventListener('click', function (e) {
+  /* captura BOTÃO ou LINK que pareça botão */
+  const el = e.target.closest('button, a[class*="btn"], a[role="button"], .btn');
+  if (!el) return;
+
+  const txt = el.textContent.trim().replace(/\s+/g,' '); // remove espaços extras
+  console.log('[CLIQUES]', txt, el);                     // tire depois de testar
+
+  /* ---------- NAVEGAÇÃO GLOBAL ---------- */
+  if (txt.includes('Buscar Vagas')     || txt.includes('Explorar Vagas') || txt.includes('Ver Vagas')) {
+    window.location.href = 'map.html';      return; }
+  if (txt.includes('Comunidade')       || txt.includes('Conectar-se')    || txt.includes('Networking')) {
+    window.location.href = 'community.html'; return; }
+  if (txt.includes('Cursos')           || txt.includes('Estudar')        || txt.includes('Recursos')) {
+    window.location.href = 'resources.html'; return; }
+  if (txt.includes('Dashboard')        || txt.includes('Painel')) {
+    window.location.href = 'dashboard.html'; return; }
+  if (txt.includes('Início')           || txt.includes('Home')) {
+    window.location.href = 'index.html';     return; }
+
+  /* ---------- CURSOS ---------- */
+  if (txt.includes('Continuar Curso')  || txt.includes('Começar Curso')) {
+    const card = el.closest('.course-card, [class*="card"]');
+    if (!card) return;
+    const title = card.querySelector('h3, .font-bold').textContent;
+    const desc  = card.querySelector('p').textContent;
+    window.location = `course-player.html?title=${encodeURIComponent(title)}&text=${encodeURIComponent(desc)}`;
+    return;
+  }
+}, true); // captura na fase de captura
+
+function verPerfilMentor(nome, cargo, empresa, foto, bio) {
+  window.location = `mentor-profile.html?nome=${encodeURIComponent(nome)}&cargo=${encodeURIComponent(cargo)}&empresa=${encodeURIComponent(empresa)}&foto=${encodeURIComponent(foto)}&bio=${encodeURIComponent(bio)}`;
+}
+
+/* ---------- EVENTOS / GRUPOS ---------- */
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('button, a[class*="btn"]');
+  if (!el) return;
+  const txt = el.textContent.trim();
+
+  /* Participar de evento – exemplo simples */
+  if (txt.includes('Participar') && el.closest('.event-card')) {
+    alert('Inscrição realizada! Você receberá os detalhes por e-mail.');
+    el.textContent = 'Inscrito ✓';
+    el.disabled = true;
+    return;
+  }
+  /* Entrar em grupo */
+  if (txt.includes('Entrar') && el.closest('.bg-white.rounded-3xl.p-6.shadow-lg')) {
+    alert('Você entrou no grupo!');
+    el.textContent = 'Entrou';
+    el.disabled = true;
+    return;
+  }
+}, true);
+    </script>
+</body>
+</html>

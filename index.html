@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desenvolvendo Futuro - Transforme Sua Carreira</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0c7ce4 0%;     
+            --secondary: #6a0ac4 25%;
+            --accent: #4B0082 50%;
+            --text: #0c7ce4 75%;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(210, 105, 30, 0.1), rgba(47, 79, 47, 0.1));
+        }
+        
+        .text-gradient {
+            /* Gradiente aplicado ao texto */
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary {
+            /* Gradiente para os botões principais */
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(210, 105, 30, 0.3);
+        }
+        
+        .floating-element {
+            /* Animação de flutuação */
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .reveal-element {
+            /* Estado inicial para animação de scroll */
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .reveal-element.revealed {
+            /* Estado final após a animação de scroll (no JS) */
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-sm z-50 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <img src="resources/logo.png" alt="Logo Desenvolvendo Futuro" class="h-10 w-auto">
+                    <div class="text-2xl font-bold text-gradient ml-2">Desenvolvendo Futuro</div>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-blue-600 transition-colors">Início</a>
+                    <a href="map.html" class="text-gray-700 hover:text-blue-600 transition-colors">Vagas</a>
+                    <a href="community.html" class="text-gray-700 hover:text-blue-600 transition-colors">Comunidade</a>
+                    <a href="resources.html" class="text-gray-700 hover:text-blue-600 transition-colors">Recursos</a>
+                    <a href="doacoes.html" class="text-gray-700 hover:text-blue-600 transition-colors">Doações</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <span id="welcomeUser" class="text-gray-700 font-semibold hidden"></span>
+                    <a id="loginLink" href="dashboard.html" class="text-gray-700 hover:text-blue-600 transition-colors">Entrar</a>
+                    <a id="registerButton" href="register.html" class="btn-primary text-white px-6 py-2 rounded-full font-medium">
+                        Cadastrar-se
+                    </a>
+
+                <!-- Ícone de engrenagem com menu suspenso -->
+                <div class="relative hidden" id="settingsMenu">
+                    <button id="settingsToggle" class="text-gray-600 hover:text-purple-600 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+
+                <!-- Menu suspenso -->
+                <div id="settingsDropdown" class="absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg py-2 hidden z-50">
+                    <button id="logoutButton" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                      Sair
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="relative min-h-screen flex items-center hero-bg pt-16">
+        <div class="absolute inset-0 overflow-hidden">
+            <img src="resources/hero-main.jpg" alt="Jovem profissional" class="w-full h-full object-cover opacity-30">
+            <div class="absolute inset-0 bg-gradient-to-r from-white/80 to-transparent"></div>
+        </div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="reveal-element">
+                    <h1 class="text-5xl lg:text-7xl font-bold leading-tight mb-6">
+                        Transforme sua 
+                        <span class="text-gradient">carreira</span>
+                        <br>com conexões que 
+                        <span class="text-gradient">importam</span>
+                    </h1>
+                    <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                        Conectamos jovens talentos com as melhores oportunidades do mercado. 
+                        Desenvolva habilidades, construa sua rede e alcance seus objetivos profissionais.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="register.html" class="btn-primary text-white px-8 py-4 rounded-full font-semibold text-lg">
+                            Comece Agora
+                        </a>
+                        <button class="border-2 border-gray-300 text-gray-700 px-8 py-4 rounded-full font-semibold text-lg hover:border-purple-500 hover:text-purple-600 transition-colors">
+                            Saiba Mais
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="reveal-element floating-element">
+                    <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-8 shadow-2xl">
+                        <div class="text-center mb-6">
+                            <h3 class="text-2xl font-bold mb-2">Junte-se a milhares de jovens</h3>
+                            <p class="text-gray-600">Comece sua jornada profissional hoje</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-orange-600">15K+</div>
+                                <div class="text-sm text-gray-600">Oportunidades</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-green-700">8.5K+</div>
+                                <div class="text-sm text-gray-600">Jovens Conectados</div>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span class="text-sm">Vagas verificadas e atualizadas</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <span class="text-sm">Mentoria personalizada</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-purple-500 rounded-full"></div>
+                                <span class="text-sm">Comunidade ativa</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="text-4xl font-bold mb-4">Tudo o que você precisa para <span class="text-gradient">crescer</span></h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Uma plataforma completa que combina oportunidades, desenvolvimento e networking 
+                    para acelerar sua trajetória profissional.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card-hover bg-white p-8 rounded-2xl shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Busca Inteligente</h3>
+                    <p class="text-gray-600 mb-6">
+                        Encontre oportunidades próximas com nosso mapa interativo e filtros avançados 
+                        que se adaptam ao seu perfil e interesses.
+                    </p>
+                    <a href="map.html" class="text-orange-600 font-semibold hover:text-orange-700 transition-colors">
+                        Explorar Vagas →
+                    </a>
+                </div>
+                
+                <div class="card-hover bg-white p-8 rounded-2xl shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Networking</h3>
+                    <p class="text-gray-600 mb-6">
+                        Conecte-se com outros jovens profissionais, mentores experientes e 
+                        recrutadores em nossa comunidade ativa e colaborativa.
+                    </p>
+                    <a href="community.html" class="text-green-600 font-semibold hover:text-green-700 transition-colors">
+                        Comunidade →
+                    </a>
+                </div>
+                
+                <div class="card-hover bg-white p-8 rounded-2xl shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 21h7a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Cursos & Aulas</h3> 
+                    <p class="text-gray-600 mb-6">
+                        Acesse cursos, tutoriais e recursos exclusivos para desenvolver 
+                        habilidades essenciais e se destacar no mercado.
+                    </p>
+                    <a href="resources.html" class="text-blue-600 font-semibold hover:text-blue-700 transition-colors">
+                        Acessar Cursos e Se Inscrever →
+                    </a>
+                </div>
+                
+                <div class="card-hover bg-white p-8 rounded-2xl shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Gamificação</h3>
+                    <p class="text-gray-600 mb-6">
+                        Transforme sua jornada profissional em uma experiência gamificada 
+                        com desafios, recompensas e reconhecimento por suas conquistas.
+                    </p>
+                    <button class="text-purple-600 font-semibold hover:text-purple-700 transition-colors">
+                        Ver Desafios →
+                    </button>
+                </div>
+                
+                <div class="card-hover bg-white p-8 rounded-2xl shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Mentoria</h3>
+                    <p class="text-gray-600 mb-6">
+                        Conecte-se com profissionais experientes que podem orientar sua carreira 
+                        e compartilhar insights valiosos do mercado.
+                    </p>
+                    <button class="text-red-600 font-semibold hover:text-red-700 transition-colors">
+                        Encontrar Mentores →
+                    </button>
+                </div>
+                
+                <div class="card-hover bg-white p-8 rounded-2xl shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-yellow-100 rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3a4 4 0 118 0v4m-4 8a4 4 0 11-8 0v-4a4 4 0 118 0v4z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Eventos</h3>
+                    <p class="text-gray-600 mb-6">
+                        Participe de feiras de emprego, workshops e eventos de networking 
+                        para expandir suas oportunidades e conhecimentos.
+                    </p>
+                    <button class="text-yellow-600 font-semibold hover:text-yellow-700 transition-colors">
+                        Próximos Eventos →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="text-4xl font-bold mb-4">Números que <span class="text-gradient">inspiram</span></h2>
+                <p class="text-xl text-gray-600">Resultados reais de jovens que transformaram suas carreiras</p>
+            </div>
+            
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="text-center reveal-element">
+                    <div class="text-5xl font-bold text-orange-600 mb-2 counter" data-count="8500">0</div>
+                    <div class="text-gray-600">Jovens Conectados</div>
+                </div>
+                <div class="text-center reveal-element">
+                    <div class="text-5xl font-bold text-green-600 mb-2 counter" data-count="15000">0</div>
+                    <div class="text-gray-600">Oportunidades Disponíveis</div>
+                </div>
+                <div class="text-center reveal-element">
+                    <div class="text-5xl font-bold text-blue-600 mb-2 counter" data-count="92">0</div>
+                    <div class="text-gray-600">\% de Satisfação</div>
+                </div>
+                <div class="text-center reveal-element">
+                    <div class="text-5xl font-bold text-purple-600 mb-2 counter" data-count="1200">0</div>
+                    <div class="text-gray-600">Mentores Disponíveis</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="text-4xl font-bold mb-4">Histórias de <span class="text-gradient">Sucesso</span></h2>
+                <p class="text-xl text-gray-600">Conheça jovens que transformaram suas carreiras com nossa plataforma</p>
+            </div>
+            
+            <div class="splide" id="success-stories">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="bg-gray-50 p-8 rounded-3xl mx-4">
+                                <div class="flex items-center mb-6">
+                                    <img src="https://kimi-web-img.moonshot.cn/img/img.freepik.com/044ec732dfa4cd4a11aace98d241f2a0e48ad1d5.jpg" alt="Ana Silva" class="w-16 h-16 rounded-full object-cover mr-4">
+                                    <div>
+                                        <h4 class="font-bold text-lg">Ana Silva</h4>
+                                        <p class="text-gray-600">Marketing Digital</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 mb-4">
+                                    "Encontrei minha vaga dos sonhos em apenas 2 meses! A plataforma me conectou com as melhores empresas e a mentoria foi fundamental para meu crescimento."
+                                </p>
+                                <div class="flex text-yellow-500">
+                                    ★★★★★
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="bg-gray-50 p-8 rounded-3xl mx-4">
+                                <div class="flex items-center mb-6">
+                                    <img src="https://kimi-web-img.moonshot.cn/img/img.freepik.com/f38298c139f21de109c49f6142f10f227a64559f.jpg" alt="Pedro Santos" class="w-16 h-16 rounded-full object-cover mr-4">
+                                    <div>
+                                        <h4 class="font-bold text-lg">Pedro Santos</h4>
+                                        <p class="text-gray-600">Desenvolvedor Full Stack</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 mb-4">
+                                    "A gamificação me manteve motivado durante a busca. Completei desafios, ganhei badges e consegui uma posição incrível em uma startup."
+                                </p>
+                                <div class="flex text-yellow-500">
+                                    ★★★★★
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="bg-gray-50 p-8 rounded-3xl mx-4">
+                                <div class="flex items-center mb-6">
+                                    <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max" alt="Marina Oliveira" class="w-16 h-16 rounded-full object-cover mr-4">
+                                    <div>
+                                        <h4 class="font-bold text-lg">Marina Oliveira</h4>
+                                        <p class="text-gray-600">UX Designer</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 mb-4">
+                                    "O networking me abriu portas que eu nem imaginava. Conheci mentores incríveis e hoje trabalho em um dos maiores tech companies do Brasil."
+                                </p>
+                                <div class="flex text-yellow-500">
+                                    ★★★★★
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-gradient-to-r from-blue-50 to-purple-50">
+        <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+            <div class="reveal-element">
+                <h2 class="text-4xl font-bold mb-6">Pronto para transformar sua carreira?</h2>
+                <p class="text-xl text-gray-600 mb-8">
+                    Junte-se a milhares de jovens que já estão construindo o futuro profissional dos sonhos.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="register.html" class="btn-primary text-white px-8 py-4 rounded-full font-semibold text-lg">
+                        Começar Agora - É Grátis
+                    </a>
+                    <button class="border-2 border-gray-300 text-gray-700 px-8 py-4 rounded-full font-semibold text-lg hover:border-purple-500 hover:text-purple-600 transition-colors">
+                        Ver Demonstração
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="text-3xl font-bold text-gradient mb-4">Desenvolvendo Futuro</div>
+                <p class="text-gray-400 mb-8">Conectando talentos, construindo futuros</p>
+                <div class="text-gray-500 text-sm">
+                    © 2025 Desenvolvendo Futuro. Todos os direitos reservados.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+<script src="main.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            // =======================================================
+            // LÓGICA DE PERSONALIZAÇÃO (Verificar e Exibir Nome)
+            // =======================================================
+            function checkLoginStatus() {
+                // Recupera o nome do localStorage (salvo no register.html)
+                const userName = localStorage.getItem('userName');
+                const welcomeSpan = document.getElementById('welcomeUser');
+                const loginLink = document.getElementById('loginLink');
+                const registerButton = document.getElementById('registerButton');
+                const logoutButton = document.getElementById('logoutButton');
+
+                if (userName) {
+                    // Usuário logado
+                    welcomeSpan.textContent = `Olá, ${userName.split(' ')[0]}!`; // Mostra só o primeiro nome
+                    welcomeSpan.classList.remove('hidden');
+                    if (loginLink) loginLink.classList.add('hidden');
+                    if (registerButton) registerButton.classList.add('hidden');
+                    document.getElementById('settingsMenu').classList.remove('hidden');
+                } else {
+                    // Usuário deslogado
+                    welcomeSpan.classList.add('hidden');
+                    if (loginLink) loginLink.classList.remove('hidden');
+                    if (registerButton) registerButton.classList.remove('hidden');
+                    logoutButton.classList.add('hidden');
+                }
+            }
+
+            // Função para fazer logout
+            document.getElementById('logoutButton').addEventListener('click', function() {
+                localStorage.removeItem('userName');
+                // Recarrega a página para atualizar o menu (mostra Entrar/Cadastrar-se)
+                window.location.reload(); 
+            });
+
+            // Chame a função para verificar o status ao carregar a página
+            checkLoginStatus(); 
+            // =======================================================
+            
+            
+            // 1. Carrossel (Splide)
+            if (document.getElementById('success-stories')) {
+                new Splide('#success-stories', {
+                    type: 'loop',
+                    perPage: 3,
+                    perMove: 1,
+                    gap: '2rem',
+                    autoplay: true,
+                    interval: 4000,
+                    breakpoints: {
+                        1024: {
+                            perPage: 2,
+                        },
+                        640: {
+                            perPage: 1,
+                        },
+                    }
+                }).mount();
+            }
+
+            // 2. Animação de Contagem (Anime.js)
+            const counters = document.querySelectorAll('.counter');
+            
+            function animateCounters() {
+                counters.forEach(counter => {
+                    const targetCount = parseInt(counter.getAttribute('data-count'));
+                    
+                    anime({
+                        targets: counter,
+                        innerHTML: [0, targetCount],
+                        easing: 'easeInOutQuad',
+                        round: 1, // Arredonda para o número inteiro mais próximo
+                        duration: 2000,
+                    });
+                });
+            }
+
+            // 3. Animação de Revelação ao Rolar (Scroll Reveal)
+            const revealElements = document.querySelectorAll('.reveal-element');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                        // Se o elemento revelado for a seção de estatísticas, inicie a contagem
+                        if (entry.target.closest('section').querySelector('.counter')) {
+                            animateCounters();
+                            // Desconecte o observer dos contadores para não rodar a animação novamente
+                            observer.unobserve(entry.target.closest('section'));
+                        }
+                    }
+                });
+            }, {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.2 // Começa a animação quando 20% do elemento estiver visível
+            });
+
+            revealElements.forEach(el => observer.observe(el));
+        });
+
+        // Função para checar e exibir o nome do usuário
+    function checkLoginStatus() {
+    const userName = localStorage.getItem('userName');
+    const welcomeSpan = document.getElementById('welcomeUser');
+    const loginLink = document.getElementById('loginLink');
+    const registerButton = document.getElementById('registerButton');
+    const logoutButton = document.getElementById('logoutButton');
+
+    if (userName) {
+        // Usuário logado
+        welcomeSpan.textContent = `Olá, ${userName.split(' ')[0]}!`; // Mostra só o primeiro nome
+        welcomeSpan.classList.remove('hidden');
+        loginLink.classList.add('hidden');
+        registerButton.classList.add('hidden');
+        logoutButton.classList.remove('hidden');
+    } else {
+        // Usuário deslogado
+        welcomeSpan.classList.add('hidden');
+        loginLink.classList.remove('hidden');
+        registerButton.classList.remove('hidden');
+        logoutButton.classList.add('hidden');
+    }
+}
+
+// Função para fazer logout
+    document.getElementById('logoutButton').addEventListener('click', function() {
+    localStorage.removeItem('userName');
+    // Recarrega a página para atualizar o menu
+    window.location.reload(); 
+});
+
+// Chame a função para verificar o status ao carregar a página
+    checkLoginStatus();
+
+    document.addEventListener('DOMContentLoaded', function () {
+            const userName = localStorage.getItem('userName');
+            const authLink = document.getElementById('authLink');
+            const heroSubtitle = document.getElementById('heroSubtitle');
+
+            if (userName) {
+                // Se o usuário está logado
+                authLink.textContent = `Olá, ${userName}! (Painel)`;
+                authLink.href = 'dashboard.html'; // Redireciona para o painel de conquistas
+                heroSubtitle.innerHTML = `Olá, ${userName}! Continue seu progresso, acesse seu painel para ver suas **conquistas** e novas oportunidades.`;
+            } else {
+                // Se o usuário não está logado
+                authLink.textContent = 'Entrar';
+                authLink.href = 'login.html'; // Redireciona para a tela de login
+                // A subtitulo hero já está com a mensagem padrão
+            }
+        });
+    </script>
+<script>
+/* ==========  BOTÕES REAIS – CAPTURA TUDO  ========== */
+document.addEventListener('click', function (e) {
+  /* captura BOTÃO ou LINK que pareça botão */
+  const el = e.target.closest('button, a[class*="btn"], a[role="button"], .btn');
+  if (!el) return;
+
+  const txt = el.textContent.trim().replace(/\s+/g,' '); // remove espaços extras
+  console.log('[CLIQUES]', txt, el);                     // tire depois de testar
+
+  /* ---------- NAVEGAÇÃO GLOBAL ---------- */
+  if (txt.includes('Buscar Vagas')     || txt.includes('Explorar Vagas') || txt.includes('Ver Vagas')) {
+    window.location.href = 'map.html';      return; }
+  if (txt.includes('Comunidade')       || txt.includes('Conectar-se')    || txt.includes('Networking')) {
+    window.location.href = 'community.html'; return; }
+  if (txt.includes('Cursos')           || txt.includes('Estudar')        || txt.includes('Recursos')) {
+    window.location.href = 'resources.html'; return; }
+  if (txt.includes('Dashboard')        || txt.includes('Painel')) {
+    window.location.href = 'dashboard.html'; return; }
+  if (txt.includes('Início')           || txt.includes('Home')) {
+    window.location.href = 'index.html';     return; }
+
+  /* ---------- CURSOS ---------- */
+  if (txt.includes('Continuar Curso')  || txt.includes('Começar Curso')) {
+    const card = el.closest('.course-card, [class*="card"]');
+    if (!card) return;
+    const title = card.querySelector('h3, .font-bold').textContent;
+    const desc  = card.querySelector('p').textContent;
+    window.location = `course-player.html?title=${encodeURIComponent(title)}&text=${encodeURIComponent(desc)}`;
+    return;
+  }
+}, true); // captura na fase de captura
+
+function verPerfilMentor(nome, cargo, empresa, foto, bio) {
+  window.location = `mentor-profile.html?nome=${encodeURIComponent(nome)}&cargo=${encodeURIComponent(cargo)}&empresa=${encodeURIComponent(empresa)}&foto=${encodeURIComponent(foto)}&bio=${encodeURIComponent(bio)}`;
+}
+
+/* ---------- EVENTOS / GRUPOS ---------- */
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('button, a[class*="btn"]');
+  if (!el) return;
+  const txt = el.textContent.trim();
+
+  /* Participar de evento – exemplo simples */
+  if (txt.includes('Participar') && el.closest('.event-card')) {
+    alert('Inscrição realizada! Você receberá os detalhes por e-mail.');
+    el.textContent = 'Inscrito ✓';
+    el.disabled = true;
+    return;
+  }
+  /* Entrar em grupo */
+  if (txt.includes('Entrar') && el.closest('.bg-white.rounded-3xl.p-6.shadow-lg')) {
+    alert('Você entrou no grupo!');
+    el.textContent = 'Entrou';
+    el.disabled = true;
+    return;
+  }
+}, true);
+    </script>
+<script>
+  // Alterna visibilidade do menu de configurações
+  document.getElementById('settingsToggle')?.addEventListener('click', function (e) {
+    e.stopPropagation();
+    const dropdown = document.getElementById('settingsDropdown');
+    dropdown.classList.toggle('hidden');
+  });
+
+  // Fecha o menu ao clicar fora
+  document.addEventListener('click', function () {
+    document.getElementById('settingsDropdown')?.classList.add('hidden');
+  });
+
+  // Logout funciona normalmente
+  document.getElementById('logoutButton')?.addEventListener('click', function () {
+    localStorage.removeItem('userName');
+    window.location.reload();
+  });
+    </script>
+</body>
+</html>
